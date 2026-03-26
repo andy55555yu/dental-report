@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>樂沛診所 業績分析報告 2026年1月</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --blue: #1A5276; --blue-light: #D6EAF8; --blue-mid: #2E86C1;
+  --green: #1D6A3A; --green-light: #D5F5E3; --green-mid: #27AE60;
+  --red: #922B21; --red-light: #FADBD8; --red-mid: #E74C3C;
+  --orange: #784212; --orange-light: #FDEBD0; --orange-mid: #E67E22;
+  --gray: #F2F3F4; --gray-dark: #717D7E; --text: #2C3E50; --white: #fff;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Noto Sans TC', sans-serif; background: #f5f7fa; color: var(--text); font-size: 14px; line-height: 1.6; }
+.report-header { background: linear-gradient(135deg, #1A5276 0%, #2E86C1 100%); color: white; padding: 48px 40px 40px; text-align: center; }
+.report-header h1 { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+.report-header p { font-size: 15px; opacity: .8; }
+.report-header .meta { margin-top: 16px; font-size: 13px; opacity: .65; font-family: 'DM Mono', monospace; }
+.summary { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; padding: 32px 40px; max-width: 1100px; margin: 0 auto; }
+.card { background: white; border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+.card .label { font-size: 12px; color: var(--gray-dark); margin-bottom: 6px; }
+.card .value { font-size: 26px; font-weight: 700; font-family: 'DM Mono', monospace; }
+.card .sub { font-size: 12px; margin-top: 4px; }
+.card.blue { border-top: 4px solid var(--blue-mid); } .card.blue .value { color: var(--blue); }
+.card.green { border-top: 4px solid var(--green-mid); } .card.green .value { color: var(--green); }
+.card.orange { border-top: 4px solid var(--orange-mid); } .card.orange .value { color: var(--orange); }
+.card.gray { border-top: 4px solid #aaa; } .card.gray .value { color: #444; }
+.container { max-width: 1100px; margin: 0 auto; padding: 0 40px 60px; }
+.section { background: white; border-radius: 12px; padding: 32px; margin-bottom: 28px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+.section-title { font-size: 20px; font-weight: 700; color: var(--blue); border-left: 5px solid var(--blue-mid); padding-left: 14px; margin-bottom: 20px; }
+.section-subtitle { font-size: 15px; font-weight: 600; color: var(--text); margin: 20px 0 10px; }
+.note { font-size: 13px; color: var(--gray-dark); margin-bottom: 16px; }
+.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.chart-box { background: var(--gray); border-radius: 10px; padding: 20px; }
+.chart-box h3 { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 14px; }
+.chart-wrap { position: relative; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: var(--blue); color: white; padding: 10px 12px; text-align: center; font-weight: 600; }
+td { padding: 9px 12px; text-align: center; border-bottom: 1px solid #eee; }
+tr:nth-child(even) td { background: #fafbfc; }
+tr:hover td { background: var(--blue-light); }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+.tag-green { background: var(--green-light); color: var(--green); }
+.tag-orange { background: var(--orange-light); color: var(--orange); }
+.tag-red { background: var(--red-light); color: var(--red); }
+.tag-blue { background: var(--blue-light); color: var(--blue); }
+.insight { background: var(--blue-light); border-left: 4px solid var(--blue-mid); border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 12px 0; font-size: 13px; color: var(--blue); }
+.insight.green { background: var(--green-light); border-color: var(--green-mid); color: var(--green); }
+.insight.orange { background: var(--orange-light); border-color: var(--orange-mid); color: var(--orange); }
+.session-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+.sess { border-radius: 10px; padding: 16px; }
+.sess.strong { background: var(--green-light); border: 1.5px solid var(--green-mid); }
+.sess.mid { background: var(--orange-light); border: 1.5px solid var(--orange-mid); }
+.sess.weak { background: var(--red-light); border: 1.5px solid #e74c3c; }
+.sess .name { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+.sess .pph { font-family: 'DM Mono', monospace; font-size: 22px; font-weight: 700; }
+.sess .best { font-size: 11px; margin-top: 6px; }
+.sess.strong .name, .sess.strong .pph { color: var(--green); }
+.sess.mid .name, .sess.mid .pph { color: var(--orange); }
+.sess.weak .name, .sess.weak .pph { color: var(--red); }
+.action-group { margin-bottom: 20px; }
+.action-group h3 { font-size: 14px; font-weight: 700; color: var(--blue); background: var(--blue-light); padding: 6px 12px; border-radius: 6px; margin-bottom: 8px; }
+.action-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #eee; font-size: 13px; }
+.action-item:last-child { border: none; }
+.action-dot { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: white; }
+.dot-green { background: var(--green-mid); } .dot-orange { background: var(--orange-mid); } .dot-gray { background: #999; }
+.issue-table th { font-size: 12px; } .issue-table td { font-size: 12px; text-align: left; }
+footer { text-align: center; padding: 24px; font-size: 12px; color: var(--gray-dark); }
+@media(max-width:700px){
+  .summary { grid-template-columns:1fr 1fr; }
+  .chart-grid { grid-template-columns:1fr; }
+  .session-grid { grid-template-columns:1fr 1fr; }
+  .container, .summary { padding-left:16px; padding-right:16px; }
+}
+</style>
+</head>
+<body>
+<div class="report-header">
+  <h1>🦷 樂沛診所 業績分析報告</h1>
+  <p>2026 年 1 月　｜　看診18天　｜　204筆記錄</p>
+  <div class="meta">資料完整度 85-90%　｜　分析工具：Claude AI + Gemini 對話</div>
+</div>
+<div class="summary">
+  <div class="card blue"><div class="label">總收入</div><div class="value">$825,791</div><div class="sub" style="color:var(--gray-dark)">18個看診天</div></div>
+  <div class="card green"><div class="label">自費收入</div><div class="value">$532,962</div><div class="sub" style="color:var(--green)">佔 64.5%</div></div>
+  <div class="card orange"><div class="label">健保收入</div><div class="value">$292,829</div><div class="sub" style="color:var(--orange)">佔 35.5%</div></div>
+  <div class="card gray"><div class="label">總工時</div><div class="value">98 hr</div><div class="sub" style="color:#888">204 筆記錄</div></div>
+</div>
+<div class="container">
+<div class="section">
+  <div class="section-title">一、每小時產值（PPH）排行</div>
+  <p class="note">PPH = Production Per Hour。🟢 綠色 ≥ $10,000　🟡 橘色 $5,000–10,000　🔴 紅色 < $5,000　（已排除手術導板）</p>
+  <div class="chart-grid" style="margin-bottom:24px;">
+    <div class="chart-box"><h3>項目 PPH 視覺化</h3><div class="chart-wrap" style="height:340px;"><canvas id="chartPPH"></canvas></div></div>
+    <div style="overflow-x:auto;">
+      <table>
+        <tr><th>#</th><th style="text-align:left">治療項目</th><th>筆數</th><th>PPH</th><th>評級</th></tr>
+        <tr><td>1</td><td style="text-align:left;font-weight:600">植牙-手術</td><td>2</td><td style="font-family:'DM Mono';font-weight:700;color:var(--green)">$18,667</td><td><span class="tag tag-green">★★★ 最高</span></td></tr>
+        <tr><td>2</td><td style="text-align:left;font-weight:600">拔智齒（含耗材）</td><td>23</td><td style="font-family:'DM Mono';font-weight:700;color:var(--green)">$14,597</td><td><span class="tag tag-green">★★★ 量最多</span></td></tr>
+        <tr><td>3</td><td style="text-align:left;font-weight:600">假牙-裝戴</td><td>7</td><td style="font-family:'DM Mono';font-weight:700;color:var(--green)">$14,167</td><td><span class="tag tag-green">★★★</span></td></tr>
+        <tr><td>4</td><td style="text-align:left;font-weight:600">假牙-印模</td><td>4</td><td style="font-family:'DM Mono';font-weight:700;color:var(--green)">$12,000</td><td><span class="tag tag-green">★★★</span></td></tr>
+        <tr><td>5</td><td style="text-align:left">拔智齒（純健保）</td><td>23</td><td style="font-family:'DM Mono';color:var(--orange-mid)">$10,034</td><td><span class="tag tag-orange">★★</span></td></tr>
+        <tr><td>6</td><td style="text-align:left">臨時假牙</td><td>9</td><td style="font-family:'DM Mono';color:var(--orange-mid)">$6,099</td><td><span class="tag tag-orange">★★</span></td></tr>
+        <tr><td>7</td><td style="text-align:left">洗牙（複診15分）</td><td>~50</td><td style="font-family:'DM Mono';color:var(--orange-mid)">~$5,500</td><td><span class="tag tag-orange">★★</span></td></tr>
+        <tr><td>8</td><td style="text-align:left">補牙</td><td>10</td><td style="font-family:'DM Mono';color:var(--red-mid)">$4,914</td><td><span class="tag tag-red">★ 建議減少</span></td></tr>
+        <tr><td>9</td><td style="text-align:left">牙周治療（健保）</td><td>5</td><td style="font-family:'DM Mono';color:var(--red-mid)">$3,139</td><td><span class="tag tag-red">★ 建議減少</span></td></tr>
+        <tr><td>10</td><td style="text-align:left">緊急處理</td><td>15</td><td style="font-family:'DM Mono';color:var(--red)">$1,758</td><td><span class="tag tag-red">✗ 集中消化</span></td></tr>
+        <tr><td>11</td><td style="text-align:left">評估/諮詢</td><td>4</td><td style="font-family:'DM Mono';color:var(--red)">$799</td><td><span class="tag tag-red">✗ 最低</span></td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="insight green">拔智齒搭配耗材 PPH 從 $9,807 提升至 $14,597（+49%），1月耗材額外收入 $51,500，是最強的時間槓桿。</div>
+</div>
+<div class="section">
+  <div class="section-title">二、早午晚診效率比較</div>
+  <div class="session-grid" style="margin-bottom:20px;">
+    <div class="sess strong"><div class="name">☀️ 早診 ★最強</div><div class="pph">$9,455<span style="font-size:13px;font-weight:400">/hr</span></div><div class="best">自費佔比 73.7%　日均 $26,001<br>植牙手術、假牙裝戴為主</div></div>
+    <div class="sess mid"><div class="name">🌙 晚診</div><div class="pph">$8,217<span style="font-size:13px;font-weight:400">/hr</span></div><div class="best">自費佔比 45.0%　日均 $22,802<br>拔智齒+耗材提升空間大</div></div>
+    <div class="sess weak"><div class="name">🌤 午診　需優化</div><div class="pph">$7,671<span style="font-size:13px;font-weight:400">/hr</span></div><div class="best">自費佔比 70.2%　日均 $20,411<br>緊急處理/評估比例偏高</div></div>
+  </div>
+  <div class="chart-grid">
+    <div class="chart-box"><h3>早午晚診 PPH</h3><div class="chart-wrap" style="height:200px;"><canvas id="chartShift"></canvas></div></div>
+    <div class="chart-box"><h3>自費 vs 健保收入比</h3><div class="chart-wrap" style="height:200px;"><canvas id="chartPay"></canvas></div></div>
+  </div>
+  <div class="insight">晚診自費佔比僅 45%，若強化智齒+耗材組合，可有效提升晚診PPH。</div>
+</div>
+<div class="section">
+  <div class="section-title">三、拔智齒 + 耗材組合分析</div>
+  <div class="chart-grid">
+    <div>
+      <div class="chart-box"><h3>各次拔牙診 PPH：純拔 vs 含耗材</h3><div class="chart-wrap" style="height:200px;"><canvas id="chartWisdom"></canvas></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px;">
+        <div class="card gray" style="padding:14px"><div class="label">純拔PPH</div><div class="value" style="font-size:18px;color:#444">$9,807</div></div>
+        <div class="card green" style="padding:14px"><div class="label">含耗材PPH</div><div class="value" style="font-size:18px">$14,597</div><div class="sub" style="color:var(--green)">+49%</div></div>
+        <div class="card orange" style="padding:14px"><div class="label">耗材加收</div><div class="value" style="font-size:18px">$51,500</div></div>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <tr><th>日期</th><th>時段</th><th>健保</th><th>耗材</th><th>PPH含耗材</th></tr>
+        <tr><td>1/02</td><td>晚診</td><td>$16,298</td><td>膠×2 $10,500</td><td style="font-weight:700;color:var(--green)">$15,313</td></tr>
+        <tr><td>1/16</td><td>晚診</td><td>$34,052</td><td>膠×2+PRF×2 $17,000</td><td style="font-weight:700;color:var(--green)">$15,708</td></tr>
+        <tr><td>1/17</td><td>午診</td><td>$9,692</td><td>PRF×1 $5,000</td><td style="font-weight:700">$14,692</td></tr>
+        <tr><td>1/21</td><td>晚診</td><td>$5,984</td><td>膠×1 $3,500</td><td style="font-weight:700">$12,645</td></tr>
+        <tr><td>1/30</td><td>早診</td><td>$4,692</td><td>PRF×1 $5,000</td><td style="font-weight:700;color:var(--green)">$19,384 ★</td></tr>
+        <tr><td>1/30</td><td>晚診</td><td>$16,216</td><td>膠×2+PRF×1 $10,500</td><td style="font-weight:700;color:var(--green)">$17,811</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="insight green" style="margin-top:16px;">建議目標：每顆智齒都主動推薦耗材，耗材轉換率從目前約 30% 提升至 60-70%。</div>
+</div>
+<div class="section">
+  <div class="section-title">四、6診優化分析（6月起移除週三）</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:20px;">
+    <div class="card" style="border-top:4px solid var(--red-mid);padding:16px"><div class="label">週三移走損失</div><div class="value" style="font-size:20px;color:var(--red)">$203,604</div><div class="sub" style="color:var(--red)">佔總收入 24.7%</div></div>
+    <div class="card" style="border-top:4px solid var(--orange-mid);padding:16px"><div class="label">剩餘6診收入</div><div class="value" style="font-size:20px;color:var(--orange)">$622,187</div><div class="sub" style="color:#888">74.5小時</div></div>
+    <div class="card" style="border-top:4px solid var(--green-mid);padding:16px"><div class="label">優化後潛在收入</div><div class="value" style="font-size:20px;color:var(--green)">$930,000+</div><div class="sub" style="color:var(--green)">超越原8診水準</div></div>
+  </div>
+  <div class="chart-grid" style="margin-bottom:20px;">
+    <div class="chart-box"><h3>6診現況 PPH vs 目標</h3><div class="chart-wrap" style="height:240px;"><canvas id="chartSessions"></canvas></div></div>
+    <div style="overflow-x:auto;">
+      <table>
+        <tr><th>診次</th><th>現況PPH</th><th>目標PPH</th><th>定位</th></tr>
+        <tr style="background:var(--green-light)"><td style="font-weight:700;color:var(--green)">週五晚 ★</td><td style="font-family:'DM Mono';font-weight:700;color:var(--green)">$14,177</td><td style="font-family:'DM Mono'">$16,000</td><td><span class="tag tag-green">智齒+耗材</span></td></tr>
+        <tr style="background:var(--green-light)"><td style="font-weight:700;color:var(--green)">週五早</td><td style="font-family:'DM Mono';font-weight:700;color:var(--green)">$11,826</td><td style="font-family:'DM Mono'">$14,000</td><td><span class="tag tag-green">假牙/植牙</span></td></tr>
+        <tr><td>週四早</td><td style="font-family:'DM Mono';color:var(--orange-mid)">$8,450</td><td style="font-family:'DM Mono';font-weight:700;color:var(--green)">$15,000</td><td><span class="tag tag-orange">手術日</span></td></tr>
+        <tr><td>週五午</td><td style="font-family:'DM Mono';color:var(--orange-mid)">$7,468</td><td style="font-family:'DM Mono'">$10,000</td><td><span class="tag tag-orange">假牙追蹤</span></td></tr>
+        <tr style="background:var(--red-light)"><td style="color:var(--red)">週一午</td><td style="font-family:'DM Mono';color:var(--red)">$5,040</td><td style="font-family:'DM Mono'">$7,000</td><td><span class="tag tag-red">初診篩選</span></td></tr>
+        <tr style="background:var(--red-light)"><td style="color:var(--red)">週一晚</td><td style="font-family:'DM Mono';font-weight:700;color:var(--red)">$4,802</td><td style="font-family:'DM Mono'">$7,000</td><td><span class="tag tag-red">初診篩選</span></td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="insight orange">低產值時間（PPH &lt; $5,000）共 32.5 小時，目前僅賺 $79,072。若替換成高產值項目可達 $390,000，潛在提升 +$311,000。</div>
+</div>
+<div class="section">
+  <div class="section-title">五、轉型策略重點</div>
+  <div class="chart-grid">
+    <div>
+      <div class="section-subtitle">診次戰略分工</div>
+      <table style="margin-bottom:16px;">
+        <tr><th>診次</th><th>定位</th><th style="text-align:left">行動方向</th></tr>
+        <tr><td style="font-weight:700;color:var(--green)">週一午+晚</td><td><span class="tag tag-blue">初診篩選</span></td><td style="text-align:left;font-size:12px">前半消化洗牙補牙，後半留諮詢時段篩選手術案</td></tr>
+        <tr><td style="font-weight:700;color:var(--orange)">週四早</td><td><span class="tag tag-orange">手術日</span></td><td style="text-align:left;font-size:12px">體力最好時段排植牙、ARP等高難度手術</td></tr>
+        <tr><td style="font-weight:700;color:var(--orange)">週五早+午</td><td><span class="tag tag-orange">假牙大案日</span></td><td style="text-align:left;font-size:12px">假牙印模裝戴集中；午診接追蹤+臨時假牙</td></tr>
+        <tr><td style="font-weight:700;color:var(--green)">週五晚</td><td><span class="tag tag-green">智齒日</span></td><td style="text-align:left;font-size:12px">全診拔智齒，每顆主動推薦膠原蛋白/PRF</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="section-subtitle">案源漏斗</div>
+      <div class="insight green" style="margin:0 0 10px">個管師積極追蹤未成交諮詢患者，每月多轉1-2個植牙案，年增收可達 $300,000+。</div>
+      <div class="insight">高轉化率：缺牙/植牙/假牙諮詢 → 直接進入手術</div>
+      <div class="insight orange" style="margin-top:8px">低轉化率：洗牙新患者 → 定位為識別潛力案的入口</div>
+    </div>
+  </div>
+</div>
+<div class="section">
+  <div class="section-title">六、待解決的記錄問題</div>
+  <table class="issue-table">
+    <tr><th style="width:30px">#</th><th>問題</th><th>影響</th><th>建議改善方向</th></tr>
+    <tr><td>1</td><td>拆假牙+做假牙難拆分時間</td><td>同療程時間分配不清</td><td>加「備註：同療程」標記</td></tr>
+    <tr><td>2</td><td>拆線等安插患者未記錄</td><td>健保點數遺漏</td><td>統一填時長0分，只記健保點數</td></tr>
+    <tr><td>3</td><td>跨月收款無法當月體現</td><td>自費收入認列月份偏差</td><td>日後新增「收款月份」欄位</td></tr>
+    <tr><td>4</td><td>牙周自費只記錄第一次</td><td>牙周自費產值被低估</td><td>備註標記「已收自費全額」即可</td></tr>
+    <tr><td>5</td><td>健保點數需逐筆查詢</td><td>填寫負擔高，可能遺漏</td><td>製作常用項目健保點數速查表</td></tr>
+  </table>
+</div>
+<div class="section">
+  <div class="section-title">七、下一步行動清單</div>
+  <div class="chart-grid">
+    <div>
+      <div class="action-group">
+        <h3>短期（1-2個月內）</h3>
+        <div class="action-item"><div class="action-dot dot-green">1</div><div><strong>建立耗材推薦話術</strong>，目標週五晚診耗材轉換率 60%+</div></div>
+        <div class="action-item"><div class="action-dot dot-green">2</div><div><strong>與櫃檯確認</strong>：週四早、週五早優先保留手術時段</div></div>
+        <div class="action-item"><div class="action-dot dot-green">3</div><div><strong>週一診次</strong>系統性篩選植牙/假牙諮詢，確保個管師有案源</div></div>
+      </div>
+      <div class="action-group">
+        <h3>中期（3-6個月）</h3>
+        <div class="action-item"><div class="action-dot dot-orange">1</div><div>收集2-3個月資料後，比較各診PPH趨勢</div></div>
+        <div class="action-item"><div class="action-dot dot-orange">2</div><div>6月週三移走後，觀察週四週五是否能吸收案量</div></div>
+        <div class="action-item"><div class="action-dot dot-orange">3</div><div>評估問卷系統新增「收款月份」欄位</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="action-group">
+        <h3>長期</h3>
+        <div class="action-item"><div class="action-dot dot-gray">1</div><div>建立智齒手術+再生材料口碑，發展院外轉診網絡</div></div>
+        <div class="action-item"><div class="action-dot dot-gray">2</div><div>持續累積月度資料，半年後做跨月趨勢分析</div></div>
+        <div class="action-item"><div class="action-dot dot-gray">3</div><div>比較樂沛與新診所的PPH差異，評估時間分配效益</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<footer>本報告根據 2026 年 1 月樂沛診所匯出資料，資料完整度約 85-90%。分析工具：Claude AI｜參考：Gemini 對話紀錄</footer>
+<script>
+new Chart(document.getElementById('chartPPH'),{type:'bar',data:{labels:['植牙-手術','拔智齒(含耗材)','假牙-裝戴','假牙-印模','拔智齒(純健保)','臨時假牙','洗牙','補牙','牙周治療','緊急處理','評估'],datasets:[{data:[18667,14597,14167,12000,10034,6099,5500,4914,3139,1758,799],backgroundColor:[18667,14597,14167,12000,10034,6099,5500,4914,3139,1758,799].map(v=>v>=10000?'#27AE60':v>=5000?'#E67E22':'#E74C3C'),borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+c.parsed.x.toLocaleString()+'/hr'}}},scales:{x:{ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'k',font:{size:10}}},y:{ticks:{font:{size:11}}}}}});
+new Chart(document.getElementById('chartShift'),{type:'bar',data:{labels:['早診','晚診','午診'],datasets:[{data:[9455,8217,7671],backgroundColor:['#27AE60','#E67E22','#E74C3C'],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+c.parsed.y.toLocaleString()+'/hr'}}},scales:{y:{ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'k',font:{size:10}}},x:{ticks:{font:{size:12}}}}}});
+new Chart(document.getElementById('chartPay'),{type:'doughnut',data:{labels:['自費 64.5%','健保 35.5%'],datasets:[{data:[532962,292829],backgroundColor:['#27AE60','#2E86C1'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:12},boxWidth:12,padding:10}}}}});
+new Chart(document.getElementById('chartWisdom'),{type:'bar',data:{labels:['1/02晚','1/16晚','1/17午','1/21晚','1/30早','1/30晚'],datasets:[{label:'純拔智齒',data:[9313,10478,9692,7979,9384,10811],backgroundColor:'#E67E22',borderRadius:3},{label:'含耗材',data:[15313,15708,14692,12645,19384,17811],backgroundColor:'#27AE60',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11},boxWidth:10,padding:8}},tooltip:{callbacks:{label:c=>' $'+c.parsed.y.toLocaleString()+'/hr'}}},scales:{y:{ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'k',font:{size:10}}},x:{ticks:{font:{size:11}}}}}});
+new Chart(document.getElementById('chartSessions'),{type:'bar',data:{labels:['週五晚','週五早','週四早','週五午','週一午','週一晚'],datasets:[{label:'現況PPH',data:[14177,11826,8450,7468,5040,4802],backgroundColor:'#AED6F1',borderRadius:3},{label:'目標PPH',data:[16000,14000,15000,10000,7000,7000],backgroundColor:'#27AE60',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11},boxWidth:10,padding:8}},tooltip:{callbacks:{label:c=>' $'+c.parsed.y.toLocaleString()+'/hr'}}},scales:{y:{ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'k',font:{size:10}}},x:{ticks:{font:{size:11}}}}}});
+</script>
+</body>
+</html>
